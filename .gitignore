@@ -1,0 +1,91 @@
+# Dependencies
+node_modules
+
+# Next.js
+.next
+out
+.vercel
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Env
+.env.local
+.env*.local
+.env.backup
+.env.save
+.env.bak
+env-complete.txt
+
+# Local backup artifacts
+/backups/
+/env_*.backup
+/gold_trading_*.sql
+/gold_trading_*.sql.gz
+/gold_trading_*.sql.gz.age
+/gold_trading_*.rdb
+/gold_trading_*.tar.gz
+/gold_trading_*.tar.gz.age
+/backup_info_*.txt
+
+# Misc
+.DS_Store
+.turbo
+build
+
+/generated/prisma
+.env
+deploy.zip
+# Docker with credentials
+docker-compose.yml
+# Next.js dev/build artifacts
+.next/
+.next-dev/
+out/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Optional local backups / exported env dumps
+.env.backup
+.env.save
+env-complete.txt
+# Next.js dev/build artifacts
+.next/
+.next-dev/
+out/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Optional local backups / exported env dumps
+.env.backup
+.env.save
+env-complete.txt
+
+# Public snapshot safety exclusions
+.env.*
+!.env.example
+public/uploads/
+*.log
+*.pid
+*.sql
+*.dump
+*.backup
+*.bundle
+*.patch
+deploy/
+deploy.tar.gz

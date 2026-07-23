@@ -1,0 +1,573 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                      String                   @id @default(cuid())
+  phone                   String                   @unique
+  email                   String?                  @unique
+  firstName               String?
+  lastName                String?
+  hashedPassword          String?
+  isActive                Boolean                  @default(true)
+  failedLoginAttempts     Int                      @default(0)
+  lockedUntil             DateTime?
+  lastLoginAt             DateTime?
+  frozen                  Boolean                  @default(false)
+  twoFactorEnabled        Boolean                  @default(false)
+  kycStatus               String?                  @default("PENDING")
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  activities              Activity[]
+  admin                   Admin?
+  deposits                Deposit[]
+  notificationPreference  NotificationPreference?
+  resolutionNotifications ResolutionNotification[]
+  securityLogs            SecurityLog[]
+  trades                  Trade[]
+  transactions            Transaction[]
+  withdrawals             Withdrawal[]
+  transfersFrom           Transfer[]               @relation("TransferFrom")
+  transfersTo             Transfer[]               @relation("TransferTo")
+  balances                Balance[]
+  userNotes               UserNote[]
+  otpCodes                OTPCode[]
+  debt                    Debt?
+
+  @@map("users")
+}
+
+model Admin {
+  id            String              @id @default(cuid())
+  userId        String              @unique
+  role          AdminRole           @default(ADMIN)
+  isActive      Boolean             @default(true)
+  permissions   Json?               @default("[]")
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications AdminNotification[]
+
+  @@map("admins")
+}
+
+model AdminNotification {
+  id          String    @id @default(cuid())
+  adminId     String
+  type        String
+  title       String
+  description String?
+  link        String?
+  meta        Json?
+  read        Boolean   @default(false)
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  admin       Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, read, createdAt(sort: Desc)])
+  @@map("admin_notifications")
+}
+
+model Product {
+  id           String        @id @default(cuid())
+  name         String
+  symbol       String        @unique
+  price        Decimal       @db.Decimal(15, 2)
+  category     String?       @default("طلای خالص")
+  unit         String?       @default("GRAM")
+  minOrderQty  Decimal?      @default(0) @db.Decimal(15, 6)
+  isActive     Boolean       @default(true)
+  productType  ProductType?  @default(CUSTOM)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  priceConfigs    PriceConfig[]
+  priceSets       ProductPriceSet[]
+  trades          Trade[]
+
+  @@map("products")
+}
+
+model Trade {
+  id          String      @id @default(cuid())
+  userId      String
+  productId   String
+  side        TradeSide
+  quantity    Decimal     @db.Decimal(15, 6)
+  price       Decimal     @db.Decimal(15, 2)
+  status      TradeStatus @default(PENDING)
+  note        String?
+  meta        Json?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  executedAt  DateTime?
+  processedAt DateTime? // ✅ CRITICAL: Timestamp when request was processed (for idempotency)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@index([productId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  // ✅ PERFORMANCE: Index for transactions API - filters by userId, status='EXECUTED', and executedAt
+  @@index([userId, status, executedAt(sort: Desc)])
+  // ✅ PERFORMANCE: Index for inventory queries - filters by userId, productId, status='EXECUTED'
+  @@index([userId, productId, status])
+  @@map("trades")
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  userId      String
+  type        TransactionType
+  amount      Decimal           @db.Decimal(15, 2)
+  status      TransactionStatus @default(PENDING)
+  description String?
+  links       Json?
+  meta        Json?
+  reference   String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@index([type, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  // ✅ PERFORMANCE: Index for opening balance calculation - filters by userId, type, createdAt < date
+  @@index([userId, type, createdAt(sort: Asc)])
+  @@map("transactions")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  details   Json?
+  meta      Json?
+  entity    String?
+  entityId  String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@map("activities")
+}
+
+model SecurityLog {
+  id        String           @id @default(cuid())
+  userId    String?
+  type      String
+  ip        String
+  userAgent String
+  details   Json?
+  severity  SecuritySeverity
+  createdAt DateTime         @default(now())
+  user      User?            @relation(fields: [userId], references: [id])
+
+  @@map("security_logs")
+}
+
+model ProductDescription {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("product_descriptions")
+}
+
+model PriceConfig {
+  id             String     @id @default(cuid())
+  productId      String?
+  side           TradeSide?
+  tier           String?
+  buySpread      Decimal?   @db.Decimal(15, 6)
+  sellSpread     Decimal?   @db.Decimal(15, 6)
+  buySpreadType  String?    @default("FIXED")
+  sellSpreadType String?    @default("FIXED")
+  formula        String?
+  rates          Json?
+  startsAt       DateTime?
+  endsAt         DateTime?
+  active         Boolean    @default(true)
+  available      Boolean    @default(true)
+  mode           String     @default("SPOT")
+  fixedPrice     Decimal?   @db.Decimal(15, 2)
+  status         String     @default("DRAFT")
+  changeReason   String?
+  createdBy      String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  product        Product?   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // ✅ PERFORMANCE: Index for price API - filters by active=true, available=true, status='PUBLISHED'
+  @@index([active, available, status])
+  @@map("price_configs")
+}
+
+model ProductPriceSet {
+  id                    String    @id @default(cuid())
+  productId             String
+  version               Int
+
+  sellToCustomerPrice   Decimal   @db.Decimal(15, 2)
+  buyFromCustomerPrice  Decimal   @db.Decimal(15, 2)
+  basePrice             Decimal   @db.Decimal(15, 2)
+
+  currencyUnit          String    @default("TOMAN")
+
+  pricingSource         String    @default("MANUAL")       // MANUAL | LIVE_API | LIVE_API_FORMULA
+  liveProvider          String?                            // e.g. local-gold-api, ertebatat
+  providerSymbol        String?                            // e.g. XAUUSD, GOLD_18K_IR
+  fallbackToManual      Boolean   @default(false)
+  maxAllowedStaleSeconds Int?
+
+  mode                  String    @default("SPOT")         // SPOT | FIXED | FORMULA
+  rates                 Json?
+  sellFormula           String?
+  buyFormula            String?
+  sellSpread            Decimal?  @db.Decimal(15, 6)
+  buySpread             Decimal?  @db.Decimal(15, 6)
+  sellSpreadType        String?   @default("FIXED")
+  buySpreadType         String?   @default("FIXED")
+
+  status                String    @default("DRAFT")        // DRAFT | PUBLISHED | SCHEDULED | ARCHIVED
+  active                Boolean   @default(false)
+  available             Boolean   @default(true)
+
+  startsAt              DateTime?
+  endsAt                DateTime?
+
+  createdBy             String?
+  updatedBy             String?
+
+  parentSetId           String?
+  supersededAt          DateTime?
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  product               Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, version])
+  @@index([productId, active, status])
+  @@index([productId, status, available])
+  @@index([productId, createdAt(sort: Desc)])
+  @@map("product_price_sets")
+}
+
+model LiveMarketPrice {
+  id                  String    @id @default(cuid())
+  provider            String
+  symbol              String
+  price               Decimal   @db.Decimal(15, 2)
+  currencyUnit        String    @default("TOMAN")
+  fetchedAt           DateTime
+  staleAfterSeconds   Int?
+  rawPayload          Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([provider, symbol])
+  @@index([provider, symbol, fetchedAt])
+  @@map("live_market_prices")
+}
+
+model Deposit {
+  id          String        @id @default(cuid())
+  userId      String
+  amount      Decimal       @db.Decimal(15, 2)
+  status      DepositStatus @default(PENDING)
+  method      String?
+  reference   String?
+  description String?
+  currency    String        @default("IRR")
+  receiptUrl  String?
+  meta        Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  processedAt DateTime? // ✅ CRITICAL: Timestamp when request was processed (for idempotency)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("deposits")
+}
+
+model Withdrawal {
+  id          String           @id @default(cuid())
+  userId      String
+  amount      Decimal          @db.Decimal(15, 2)
+  status      WithdrawalStatus @default(PENDING)
+  method      String?
+  accountInfo Json?
+  description String?
+  currency    String           @default("IRR")
+  meta        Json?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  processedAt DateTime? // ✅ CRITICAL: Timestamp when request was processed (for idempotency)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("withdrawals")
+}
+
+model NotificationPreference {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  depositRequested    Boolean  @default(true)
+  depositApproved     Boolean  @default(true)
+  depositRejected     Boolean  @default(true)
+  withdrawalRequested Boolean  @default(true)
+  withdrawalProcessed Boolean  @default(true)
+  transferInitiated   Boolean  @default(true)
+  transferReceived    Boolean  @default(true)
+  emergencyEnabled    Boolean  @default(true)
+  minIntervalSec      Int      @default(30)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model Transfer {
+  id          String         @id @default(cuid())
+  fromUserId  String
+  toUserId    String
+  amount      Decimal        @db.Decimal(15, 2)
+  currency    String         @default("IRR")
+  status      TransferStatus @default(PENDING)
+  meta        Json?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  processedAt DateTime? // ✅ CRITICAL: Timestamp when request was processed (for idempotency)
+  fromUser    User           @relation("TransferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser      User           @relation("TransferTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([fromUserId, status, createdAt(sort: Desc)])
+  @@index([toUserId, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("transfers")
+}
+
+model SMSMessage {
+  id        String    @id @default(cuid())
+  to        String
+  body      String
+  provider  String
+  status    SMSStatus @default(QUEUED)
+  year      Int
+  month     Int
+  cost      Decimal?  @db.Decimal(10, 2)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("sms_messages")
+}
+
+// Missing models
+model Balance {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String // 'CASH' or 'ASSET'
+  amount      Decimal  @db.Decimal(15, 2)
+  symbol      String? // For assets
+  assetSymbol String? // Alias for symbol
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // ✅ PERFORMANCE: Index for realtime/user and balance queries
+  @@index([userId, type])
+  @@index([userId, assetSymbol])
+  @@map("balances")
+}
+
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_notes")
+}
+
+model OTPCode {
+  id         String    @id @default(cuid())
+  userId     String?
+  phone      String
+  code       String
+  purpose    String // 'LOGIN', 'WITHDRAWAL', 'CHANGE_PASSWORD'
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone, code, purpose, consumedAt, expiresAt])
+  @@index([userId, code, purpose, consumedAt, expiresAt])
+  @@index([expiresAt])
+  @@map("otp_codes")
+}
+
+// ذخیره‌ی مستقل بدهی نقدی هر کاربر (به تومان)
+model Debt {
+  userId    String   @id
+  amount    Decimal  @db.Decimal(15, 2) // مبلغ بدهی به تومان (همیشه >= 0)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("debts")
+}
+
+model ReconciliationLog {
+  id        String   @id @default(cuid())
+  period    String
+  start     DateTime
+  end       DateTime
+  totals    Json
+  locked    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("reconciliation_logs")
+}
+
+model SiteSettings {
+  id                  String   @id @default(cuid())
+  siteName            String   @default("Gold Trading")
+  maintenanceMode     Boolean  @default(false)
+  loginBackgroundUrl  String?
+  buyFormDesign       String   @default("design2")
+  debtCalculationMode String?  @default("FROZEN_SUM")
+  customerDashboardSections Json?
+  // ✅ NEW: کنترل تبدیل مثقال به گرم در UI و محاسبات نمایش
+  misqalConversionEnabled Boolean @default(false)
+  misqalToGramFactor      Decimal @db.Decimal(10, 4) @default(4.6080)
+  // ✅ NEW: کنترل فعال‌سازی حالت خرید نقدی (پیش‌فرض: غیرفعال - فقط اعتباری)
+  enableCashPurchaseMode Boolean @default(false)
+  // ✅ NEW: تنظیمات انقضای درخواست‌ها
+  tradeRequestExpiryMinutes      Int     @default(5)
+  showExpiredRequestsInAdmin     Boolean @default(true)
+  showExpiredRequestsToCustomer  Boolean @default(true)
+  autoDeleteExpiredRequests      Boolean @default(true)
+  expiredRequestRetentionHours   Int     @default(24)
+  publicSiteName           String?
+  internalSiteName         String?
+  logoUrl                  String?
+  headerLogoUrl            String?
+  primaryColor             String?
+  secondaryColor           String?
+  invoiceHeaderTitle       String?
+  smsConfig                Json?
+  fraudConfig              Json?
+  reconConfig              Json?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+}
+
+enum TradeSide {
+  BUY
+  SELL
+}
+
+enum TradeStatus {
+  PENDING
+  EXECUTED
+  CANCELLED
+  FAILED
+  REJECTED
+  FILLED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRADE
+  REFUND
+  TRANSFER
+  ADJUSTMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum SecuritySeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DepositStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum TransferStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REJECTED
+  CONFIRMED
+}
+
+enum SMSStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum ProductType {
+  COIN
+  MELTED
+  GOLD18
+  CUSTOM
+}
+
+model ResolutionNotification {
+  id         String    @id @default(cuid())
+  userId     String
+  entityType String // 'TRADE' | 'DEPOSIT' | 'WITHDRAWAL' | 'TRANSFER'
+  entityId   String
+  status     String // e.g. 'EXECUTED' | 'REJECTED' | 'CONFIRMED' | 'APPROVED' | 'COMPLETED'
+  payload    Json?
+  createdAt  DateTime  @default(now())
+  seenAt     DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([entityType, entityId])
+  // ✅ PERFORMANCE: Index for pending API - filters by userId, entityType, entityId IN (...)
+  @@index([userId, entityType, entityId])
+  @@map("resolution_notifications")
+}

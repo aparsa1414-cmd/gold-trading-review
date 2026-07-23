@@ -1,0 +1,10 @@
+﻿name: Deployment Disabled In Public Snapshot
+
+on:
+  workflow_dispatch:
+
+jobs:
+  disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deployment workflow intentionally disabled in this public snapshot."

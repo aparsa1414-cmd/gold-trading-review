@@ -1,0 +1,18 @@
+﻿# Deployment configuration intentionally sanitized for the public snapshot.
+# Define deployment settings outside Git for any real environment.
+
+app:
+  name: public-snapshot-placeholder
+  healthcheck:
+    path: /api/health
+
+env:
+  NODE_ENV: production
+  NEXTAUTH_URL: https://example.invalid
+
+secrets:
+  - DATABASE_URL
+  - NEXTAUTH_SECRET
+  - REDIS_URL
+  - SMS_API_KEY
+  - SMS_API_SECRET

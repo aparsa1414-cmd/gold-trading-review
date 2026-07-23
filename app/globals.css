@@ -1,0 +1,1504 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Enhanced RTL document direction and Persian font stack with better fallbacks */
+:root {
+  --font-system:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-persian:
+    'Tahoma', 'Arial', 'Helvetica', 'system-ui', '-apple-system',
+    'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Noto Sans Arabic', 'Noto Sans',
+    sans-serif;
+  --font-sans:
+    var(--font-persian), var(--font-system), 'Tahoma', 'Arial', 'Helvetica',
+    'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto',
+    'Noto Sans Arabic', 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji',
+    sans-serif;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f8fafc;
+  min-height: 100vh;
+  color: theme('colors.foreground');
+  font-display: swap;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings:
+    'liga' 1,
+    'kern' 1;
+  overflow-x: hidden;
+}
+
+/* ✅ FIXED: دارک مود دیفالت */
+.dark body {
+  background-color: #0f172a;
+  color: #e5e7eb;
+}
+
+/* Enhanced font fallback handling */
+.font-fallback {
+  font-family:
+    'Tahoma', 'Arial', 'Helvetica', 'system-ui', '-apple-system',
+    'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Noto Sans Arabic', 'Noto Sans',
+    sans-serif !important;
+}
+
+.font-fallback * {
+  font-family: inherit !important;
+}
+
+/* Persian text optimizations */
+[dir='rtl'] {
+  font-family: var(--font-sans);
+}
+
+/* Improve Persian number rendering */
+.persian-numbers {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Sidebar hover utility for subtle lift */
+.sidebar-hover:hover {
+  transform: translateX(-1px);
+}
+
+/* Custom scrollbar styles for product slider */
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark .scrollbar-thin::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+.dark .scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Skeleton Wave Animation */
+@keyframes skeleton-wave {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.animate-skeleton-wave {
+  background: linear-gradient(90deg, #e2e8f0 0px, #f1f5f9 40px, #e2e8f0 80px);
+  background-size: 200px 100%;
+  animation: skeleton-wave 1.6s ease-in-out infinite;
+}
+
+.dark .animate-skeleton-wave {
+  background: linear-gradient(90deg, #1e293b 0px, #334155 40px, #1e293b 80px);
+  background-size: 200px 100%;
+  animation: skeleton-wave 1.6s ease-in-out infinite;
+}
+
+/* Screen Reader Only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus Visible Improvements */
+*:focus-visible {
+  outline: 2px solid theme('colors.blue.500');
+  outline-offset: 2px;
+}
+
+.dark *:focus-visible {
+  outline-color: theme('colors.amber.500');
+}
+
+/* Touch Target Minimum Size */
+@media (max-width: 768px) {
+  button,
+  a,
+  input[type='button'],
+  input[type='submit'],
+  [role='button'] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* DISABLED - Old switcher styles removed - now using Tailwind CSS only */
+
+/* === DARK MODE SWITCH (Blue-Gold Minimal) === */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 70px;
+  height: 36px;
+  border-radius: 50px;
+  padding: 4px;
+  background: #0f172a; /* dark navy */
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  cursor: pointer;
+  transition: all 0.4s ease;
+}
+
+/* golden glow when active */
+.theme-toggle.active {
+  background: linear-gradient(145deg, #0b1328, #152950);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+  border-color: rgba(255, 215, 0, 0.5);
+}
+
+/* toggle circle */
+.theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #facc15, #d4af37); /* gold */
+  transition: all 0.4s ease;
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
+}
+
+/* move right in dark mode */
+.theme-toggle.active::after {
+  left: calc(100% - 32px);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.9);
+}
+
+/* icons */
+.theme-toggle .icon {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  z-index: 2;
+  transition: color 0.4s ease;
+}
+
+.theme-toggle .icon.sun {
+  margin-left: 8px;
+  color: #facc15;
+}
+
+.theme-toggle.active .icon.sun {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.theme-toggle .icon.moon {
+  margin-right: 8px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.theme-toggle.active .icon.moon {
+  color: #ffd700;
+}
+
+/* Light mode enhanced styling */
+:root {
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 221 83% 53%;
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --muted: 220 13% 96%;
+  --muted-foreground: 220 13% 46%;
+}
+
+.light {
+  --gradient-subtle: linear-gradient(135deg, #f3f4f6 0%, #f9fafb 100%);
+  --border-subtle: #e5e7eb;
+  --accent-primary: #1e40af;
+  --accent-gold: #ca8a04;
+  --accent-emerald: #059669;
+  --accent-red: #dc2626;
+}
+
+/* Dark mode */
+.dark {
+  --border: 220 13% 22%;
+  --input: 220 13% 22%;
+  --ring: 221 83% 53%;
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
+  --muted: 220 13% 22%;
+  --muted-foreground: 220 13% 75%;
+}
+
+.dark body {
+  background-color: #0f172a;
+}
+
+/* Smooth transitions */
+button,
+a,
+input,
+select,
+.page-transition {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Page transition animations */
+@keyframes fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-slide-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.route-enter {
+  animation: fade-slide-in 220ms ease-out both;
+}
+.route-exit {
+  animation: fade-slide-out 180ms ease-in both;
+}
+
+/* Enhanced shadows */
+.shadow-glow {
+  box-shadow: 0 0 20px rgba(30, 64, 175, 0.15);
+}
+
+/* Gradient titles */
+.gradient-text {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Dark mode overrides */
+.dark .heading-gold {
+  color: #d4af37;
+}
+.dark .gradient-text {
+  background: linear-gradient(135deg, #d4af37 0%, #b88900 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Dark mode styles for native selects and options */
+.dark select {
+  background-color: #0e203f;
+  color: #e5e7eb;
+  border-color: #143166;
+}
+.dark select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(20, 49, 102, 0.6);
+}
+.dark option {
+  background-color: #0e203f;
+  color: #e5e7eb;
+}
+
+/* Dark table headers */
+.dark thead {
+  background-color: rgba(15, 23, 42, 0.8);
+  color: #e5e7eb;
+}
+
+/* Light mode enhancements */
+/* Cards and containers */
+html:not(.dark) .card-elevated {
+  background: white;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Buttons in light mode */
+html:not(.dark) .btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+html:not(.dark) .btn-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* Light mode gradients */
+html:not(.dark) .bg-gradient-subtle {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+html:not(.dark) .border-gradient {
+  border-image: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%) 1;
+}
+
+/* Price displays */
+html:not(.dark) .price-buy {
+  color: #059669;
+  font-weight: 600;
+}
+html:not(.dark) .price-sell {
+  color: #dc2626;
+  font-weight: 600;
+}
+html:not(.dark) .price-gold {
+  color: #ca8a04;
+  font-weight: 600;
+}
+
+/* Headers and titles */
+html:not(.dark) .heading-primary {
+  color: #1e293b;
+  font-weight: 700;
+}
+html:not(.dark) .heading-gold {
+  color: #ca8a04;
+  font-weight: 600;
+}
+
+/* Form elements */
+html:not(.dark) input:focus,
+html:not(.dark) textarea:focus,
+html:not(.dark) select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Table styling */
+html:not(.dark) thead {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-bottom: 2px solid #e5e7eb;
+}
+
+html:not(.dark) tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Status badges */
+html:not(.dark) .badge-success {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+html:not(.dark) .badge-warning {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+html:not(.dark) .badge-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* === GOLDEN HOVER EFFECTS FOR LIGHT & DARK MODE DASHBOARD === */
+
+/* Card hover effects - only for dashboard cards, not header/menu */
+.hover-golden:not(header):not(nav) {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.hover-golden:not(header):not(nav):hover {
+  border-color: rgba(255, 215, 0, 0.8);
+  box-shadow:
+    0 4px 12px rgba(255, 215, 0, 0.2),
+    0 0 0 1px rgba(255, 215, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.dark .hover-golden:not(header):not(nav) {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.dark .hover-golden:not(header):not(nav):hover {
+  border-color: rgba(255, 215, 0, 0.6);
+  box-shadow:
+    0 4px 12px rgba(255, 215, 0, 0.15),
+    0 0 0 1px rgba(255, 215, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Button hover effects - only for dashboard buttons, not header */
+.btn-golden-hover:not(header .btn-golden-hover) {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: #475569;
+}
+
+.btn-golden-hover:not(header .btn-golden-hover):hover {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  border-color: rgba(255, 215, 0, 0.8);
+  box-shadow:
+    0 4px 12px rgba(255, 215, 0, 0.25),
+    0 0 0 1px rgba(255, 215, 0, 0.5);
+  transform: translateY(-1px);
+  color: #b8860b;
+}
+
+.dark .btn-golden-hover:not(header .btn-golden-hover) {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #e2e8f0;
+}
+
+.dark .btn-golden-hover:not(header .btn-golden-hover):hover {
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  border-color: rgba(255, 215, 0, 0.7);
+  box-shadow:
+    0 4px 12px rgba(255, 215, 0, 0.2),
+    0 0 0 1px rgba(255, 215, 0, 0.4);
+  color: #f8fafc;
+  transform: translateY(-1px);
+}
+
+/* Product card hover effects in light mode */
+
+.product-card-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(59, 130, 246, 0.25); /* slate/blue subtle */
+  background: linear-gradient(
+    135deg,
+    #f8fafc 0%,
+    #eef2f7 100%
+  ); /* cool neutral */
+}
+
+.product-card-golden:hover {
+  border-color: rgba(59, 130, 246, 0.55); /* blue-500 */
+  box-shadow:
+    0 8px 25px rgba(30, 64, 175, 0.12),
+    0 0 0 1px rgba(59, 130, 246, 0.25);
+  transform: translateY(-4px) scale(1.02);
+  background: linear-gradient(135deg, #eef2f7 0%, #e2e8f0 100%);
+}
+
+.product-card-golden:hover .font-medium {
+  color: #1e293b; /* slate-800 */
+  text-shadow: 0 0 6px rgba(15, 23, 42, 0.15);
+}
+
+/* Product card hover effects in dark mode */
+.dark .product-card-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  background: linear-gradient(135deg, #0e203f 0%, #1e293b 100%);
+}
+
+.dark .product-card-golden:hover {
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow:
+    0 8px 25px rgba(255, 215, 0, 0.12),
+    0 0 0 1px rgba(255, 215, 0, 0.25);
+  transform: translateY(-3px) scale(1.02);
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+}
+
+/* Account balance cards hover effects in dark mode */
+.dark .balance-card-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid rgba(255, 184, 28, 0.2);
+}
+
+.dark .balance-card-golden:hover {
+  border-color: rgba(255, 184, 28, 0.6);
+  box-shadow:
+    0 6px 20px rgba(255, 184, 28, 0.15),
+    0 0 0 2px rgba(255, 184, 28, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Transaction item hover effects in dark mode */
+.dark .transaction-item-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 184, 28, 0.1);
+}
+
+.dark .transaction-item-golden:hover {
+  border-color: rgba(255, 184, 28, 0.4);
+  box-shadow:
+    0 4px 12px rgba(255, 184, 28, 0.1),
+    0 0 0 1px rgba(255, 184, 28, 0.2);
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  transform: translateX(4px);
+}
+
+/* Inventory item hover effects in dark mode */
+.dark .inventory-item-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 184, 28, 0.1);
+  background: rgba(255, 184, 28, 0.05);
+}
+
+.dark .inventory-item-golden:hover {
+  border-color: rgba(255, 184, 28, 0.5);
+  box-shadow:
+    0 6px 16px rgba(255, 184, 28, 0.12),
+    0 0 0 1px rgba(255, 184, 28, 0.25);
+  background: rgba(255, 184, 28, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Chart container hover effects in dark mode */
+.dark .chart-container-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 184, 28, 0.2);
+}
+
+.dark .chart-container-golden:hover {
+  border-color: rgba(255, 184, 28, 0.5);
+  box-shadow:
+    0 8px 25px rgba(255, 184, 28, 0.1),
+    0 0 0 1px rgba(255, 184, 28, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Link hover effects in light mode */
+.link-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #64748b;
+  text-decoration: none;
+}
+
+.link-golden:hover {
+  color: #b8860b;
+  text-shadow: 0 0 8px rgba(184, 134, 11, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Link hover effects in dark mode */
+.dark .link-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #94a3b8;
+  text-decoration: none;
+}
+
+.dark .link-golden:hover {
+  color: #ffd700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Table row hover effects in light mode */
+.table-row-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.table-row-golden:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.08) 0%,
+    rgba(212, 175, 55, 0.12) 100%
+  );
+  border-color: rgba(255, 215, 0, 0.4);
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.15);
+}
+
+/* Table row hover effects in dark mode */
+.dark .table-row-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .table-row-golden:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 184, 28, 0.05) 0%,
+    rgba(255, 184, 28, 0.08) 100%
+  );
+  border-color: rgba(255, 184, 28, 0.3);
+  box-shadow: 0 2px 8px rgba(255, 184, 28, 0.1);
+}
+
+/* Input focus effects in light mode */
+.input-golden:focus {
+  border-color: rgba(255, 215, 0, 0.8);
+  box-shadow:
+    0 0 0 3px rgba(255, 215, 0, 0.15),
+    0 0 0 1px rgba(255, 215, 0, 0.4);
+  outline: none;
+}
+
+/* Input focus effects in dark mode */
+.dark .input-golden:focus {
+  border-color: rgba(255, 184, 28, 0.6);
+  box-shadow:
+    0 0 0 3px rgba(255, 184, 28, 0.1),
+    0 0 0 1px rgba(255, 184, 28, 0.3);
+  outline: none;
+}
+
+/* Badge hover effects in light mode */
+.badge-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.badge-golden:hover {
+  border-color: rgba(255, 215, 0, 0.8);
+  box-shadow:
+    0 2px 8px rgba(255, 215, 0, 0.2),
+    0 0 0 1px rgba(255, 215, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Badge hover effects in dark mode */
+.dark .badge-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 184, 28, 0.3);
+}
+
+.dark .badge-golden:hover {
+  border-color: rgba(255, 184, 28, 0.7);
+  box-shadow:
+    0 2px 8px rgba(255, 184, 28, 0.15),
+    0 0 0 1px rgba(255, 184, 28, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Icon hover effects in light mode */
+.icon-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #64748b;
+}
+
+.icon-golden:hover {
+  color: #b8860b;
+  text-shadow: 0 0 8px rgba(184, 134, 11, 0.4);
+  transform: scale(1.1);
+}
+
+/* Icon hover effects in dark mode */
+.dark .icon-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #94a3b8;
+}
+
+.dark .icon-golden:hover {
+  color: #ffb81c;
+  text-shadow: 0 0 8px rgba(255, 184, 28, 0.4);
+  transform: scale(1.1);
+}
+
+/* Loading spinner golden effect in light mode */
+.spinner-golden {
+  border-color: rgba(255, 215, 0, 0.3);
+  border-top-color: #f59e0b;
+}
+
+/* Loading spinner golden effect in dark mode */
+.dark .spinner-golden {
+  border-color: rgba(255, 184, 28, 0.2);
+  border-top-color: #ffb81c;
+}
+
+/* Progress bar golden effect in light mode */
+.progress-golden {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+}
+
+/* Progress bar golden effect in dark mode */
+.dark .progress-golden {
+  background: linear-gradient(90deg, #ffb81c 0%, #d97706 100%);
+  box-shadow: 0 0 10px rgba(255, 184, 28, 0.3);
+}
+
+/* Tooltip golden effect in light mode */
+.tooltip-golden {
+  background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(255, 215, 0, 0.3);
+  color: #b8860b;
+}
+
+/* Tooltip golden effect in dark mode */
+.dark .tooltip-golden {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  border: 1px solid rgba(255, 184, 28, 0.4);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 184, 28, 0.2);
+  color: #ffb81c;
+}
+
+/* === MOBILE NAVIGATION GOLDEN EFFECTS === */
+
+/* Mobile navigation bar hover effects - only line under on mobile */
+@media (max-width: 768px) {
+  nav a:hover {
+    position: relative;
+  }
+
+  nav a:hover::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+    box-shadow:
+      0 0 8px rgba(245, 158, 11, 0.7),
+      0 0 16px rgba(245, 158, 11, 0.4);
+    border-radius: 1px;
+  }
+
+  .dark nav a:hover::after {
+    background: linear-gradient(90deg, #ffd700 0%, #b8860b 100%);
+    box-shadow:
+      0 0 8px rgba(255, 215, 0, 0.6),
+      0 0 16px rgba(255, 215, 0, 0.3);
+  }
+}
+
+/* Mobile navigation effects simplified */
+
+/* Mobile navigation text effects removed */
+
+/* Mobile navigation active state effects removed */
+
+/* Mobile navigation active text and icon effects removed */
+
+/* Mobile navigation border effects removed */
+
+/* Mobile navigation remaining effects removed */
+
+/* Force remove any background effects for mobile nav items */
+.dark .mobile-nav-item-golden,
+.dark .mobile-nav-item-golden:hover,
+.dark .mobile-nav-item-golden:focus,
+.dark .mobile-nav-item-golden:active,
+.dark .mobile-nav-item-golden[aria-current='page'],
+.dark a.mobile-nav-item-golden,
+.dark a.mobile-nav-item-golden:hover,
+.dark a.mobile-nav-item-golden:focus,
+.dark a.mobile-nav-item-golden:active,
+.dark a.mobile-nav-item-golden[aria-current='page'] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Override any Tailwind hover effects */
+.dark .mobile-nav-item-golden:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Nuclear option - override ALL possible Tailwind classes */
+.dark nav a.mobile-nav-item-golden,
+.dark nav a.mobile-nav-item-golden:hover,
+.dark nav a.mobile-nav-item-golden:focus,
+.dark nav a.mobile-nav-item-golden:active,
+.dark nav a.mobile-nav-item-golden[aria-current='page'],
+.dark .flex a.mobile-nav-item-golden,
+.dark .flex a.mobile-nav-item-golden:hover,
+.dark .flex a.mobile-nav-item-golden:focus,
+.dark .flex a.mobile-nav-item-golden:active,
+.dark .flex a.mobile-nav-item-golden[aria-current='page'] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  outline: none !important;
+  text-decoration: none !important;
+}
+
+/* Ultimate override - target all possible selectors */
+.dark [class*='mobile-nav-item-golden'],
+.dark [class*='mobile-nav-item-golden']:hover,
+.dark [class*='mobile-nav-item-golden']:focus,
+.dark [class*='mobile-nav-item-golden']:active,
+.dark [class*='mobile-nav-item-golden'][aria-current='page'] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  outline: none !important;
+  text-decoration: none !important;
+}
+
+/* Final nuclear option - override everything */
+.dark .mobile-nav-item-golden * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.dark .mobile-nav-item-golden::before,
+.dark .mobile-nav-item-golden::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.dark .mobile-nav-item-golden:hover::before,
+.dark .mobile-nav-item-golden:hover::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* === SIDEBAR GOLDEN EFFECTS === */
+
+/* Sidebar link hover effects - simple, no complex animations */
+.sidebar-link-golden {
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.sidebar-link-golden:hover {
+  background: rgba(245, 158, 11, 0.1);
+  border-radius: 6px;
+}
+
+.dark .sidebar-link-golden {
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.dark .sidebar-link-golden:hover {
+  background: rgba(255, 215, 0, 0.1);
+  border-radius: 6px;
+}
+
+/* Simple text color change on hover */
+.sidebar-link-golden:hover .sidebar-text-golden {
+  color: #b8860b;
+}
+
+.sidebar-link-golden:hover .icon-golden {
+  color: #b8860b;
+}
+
+.dark .sidebar-link-golden:hover .sidebar-text-golden {
+  color: #ffd700;
+}
+
+.dark .sidebar-link-golden:hover .icon-golden {
+  color: #ffd700;
+}
+
+/* Sidebar active state - simple background */
+.sidebar-link-golden[aria-current='page'] {
+  background: rgba(245, 158, 11, 0.15);
+  border-radius: 6px;
+}
+
+.dark .sidebar-link-golden[aria-current='page'] {
+  background: rgba(255, 215, 0, 0.15);
+  border-radius: 6px;
+}
+
+.sidebar-link-golden[aria-current='page'] .sidebar-text-golden {
+  color: #b8860b;
+  font-weight: 600;
+}
+
+.dark .sidebar-link-golden[aria-current='page'] .sidebar-text-golden {
+  color: #ffd700;
+  font-weight: 600;
+}
+
+.sidebar-link-golden[aria-current='page'] .icon-golden {
+  color: #b8860b;
+}
+
+.dark .sidebar-link-golden[aria-current='page'] .icon-golden {
+  color: #ffd700;
+}
+
+/* Sidebar text hover effects in light mode */
+.sidebar-text-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 500;
+}
+
+/* Sidebar text hover effects in dark mode */
+.dark .sidebar-text-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 500;
+}
+
+/* Sidebar focus state in light mode */
+.sidebar-link-golden:focus {
+  outline: 2px solid rgba(245, 158, 11, 0.6);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.sidebar-link-golden:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Sidebar focus state in dark mode */
+.dark .sidebar-link-golden:focus {
+  outline: 2px solid rgba(255, 215, 0, 0.5);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.dark .sidebar-link-golden:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+}
+
+/* Sidebar active state effect in light mode */
+.sidebar-link-golden:active {
+  transform: scale(0.98);
+}
+
+/* Sidebar active state effect in dark mode */
+.dark .sidebar-link-golden:active {
+  transform: scale(0.98);
+}
+
+/* === HEADER GOLDEN EFFECTS === */
+/* Header effects removed - no hover needed */
+
+/* Header button effects removed - no hover needed */
+
+/* Header badge effects removed - no hover needed */
+
+/* Header focus and active effects removed - no hover needed */
+
+/* === RESPONSIVE TABLE GOLDEN EFFECTS === */
+
+/* Responsive table styling in light mode */
+.table-responsive-golden {
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+}
+
+/* Responsive table styling in dark mode */
+.dark .table-responsive-golden {
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.1);
+}
+
+.table-responsive-golden thead {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.15) 0%,
+    rgba(217, 119, 6, 0.2) 100%
+  );
+  border-bottom: 2px solid rgba(245, 158, 11, 0.4);
+}
+
+.table-responsive-golden th {
+  color: #b8860b;
+  font-weight: 600;
+  text-shadow: 0 0 4px rgba(184, 134, 11, 0.3);
+}
+
+.dark .table-responsive-golden thead {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.1) 0%,
+    rgba(212, 175, 55, 0.15) 100%
+  );
+  border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.dark .table-responsive-golden th {
+  color: #ffd700;
+  font-weight: 600;
+  text-shadow: 0 0 4px rgba(255, 215, 0, 0.3);
+}
+
+.table-responsive-golden tbody tr {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.15);
+}
+
+.table-responsive-golden tbody tr:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.08) 0%,
+    rgba(217, 119, 6, 0.12) 100%
+  );
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
+}
+
+.table-responsive-golden tbody tr:hover td {
+  color: #b8860b;
+  text-shadow: 0 0 4px rgba(184, 134, 11, 0.2);
+}
+
+.dark .table-responsive-golden tbody tr {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+}
+
+.dark .table-responsive-golden tbody tr:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.05) 0%,
+    rgba(212, 175, 55, 0.08) 100%
+  );
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.1);
+}
+
+.dark .table-responsive-golden tbody tr:hover td {
+  color: #ffd700;
+  text-shadow: 0 0 4px rgba(255, 215, 0, 0.2);
+}
+
+/* Mobile table optimizations */
+@media (max-width: 640px) {
+  .dark .table-responsive-golden {
+    font-size: 10px;
+  }
+
+  .dark .table-responsive-golden th,
+  .dark .table-responsive-golden td {
+    padding: 4px 2px;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .dark .table-responsive-golden {
+    font-size: 11px;
+  }
+
+  .dark .table-responsive-golden th,
+  .dark .table-responsive-golden td {
+    padding: 6px 4px;
+  }
+}
+
+/* Desktop optimizations */
+@media (min-width: 1025px) {
+  .dark .table-responsive-golden {
+    font-size: 12px;
+  }
+
+  .dark .table-responsive-golden th,
+  .dark .table-responsive-golden td {
+    padding: 8px 6px;
+  }
+}
+
+/* === PRODUCT CARDS GOLDEN EFFECTS === */
+
+/* Product card hover effects in dark mode */
+.dark .product-card-golden {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.05) 0%,
+    rgba(212, 175, 55, 0.08) 100%
+  );
+}
+
+.dark .product-card-golden:hover {
+  border-color: rgba(255, 215, 0, 0.6);
+  box-shadow:
+    0 8px 25px rgba(255, 215, 0, 0.15),
+    0 0 0 1px rgba(255, 215, 0, 0.3);
+  transform: translateY(-4px) scale(1.02);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.1) 0%,
+    rgba(212, 175, 55, 0.15) 100%
+  );
+}
+
+.dark .product-card-golden:hover .font-medium {
+  color: #ffd700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
+}
+
+/* Product card neon light effect in light mode */
+.product-card-golden .absolute {
+  background: linear-gradient(
+    45deg,
+    #60a5fa,
+    #93c5fd,
+    #60a5fa
+  ); /* blue-400/300 */
+  animation: neonPulseLight 2s ease-in-out infinite alternate;
+}
+
+/* Product card neon light effect in dark mode */
+.dark .product-card-golden .absolute {
+  background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+  animation: neonPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes neonPulseLight {
+  0% {
+    box-shadow:
+      0 0 5px rgba(96, 165, 250, 0.6),
+      0 0 10px rgba(147, 197, 253, 0.45),
+      0 0 15px rgba(59, 130, 246, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 10px rgba(96, 165, 250, 0.9),
+      0 0 20px rgba(147, 197, 253, 0.6),
+      0 0 30px rgba(59, 130, 246, 0.45);
+  }
+}
+
+@keyframes neonPulse {
+  0% {
+    box-shadow:
+      0 0 5px rgba(255, 215, 0, 0.5),
+      0 0 10px rgba(255, 215, 0, 0.3),
+      0 0 15px rgba(255, 215, 0, 0.2);
+  }
+  100% {
+    box-shadow:
+      0 0 10px rgba(255, 215, 0, 0.8),
+      0 0 20px rgba(255, 215, 0, 0.5),
+      0 0 30px rgba(255, 215, 0, 0.3);
+  }
+}
+
+/* Product card price styling in light mode */
+.product-card-golden .text-green-600 {
+  color: #059669 !important;
+  text-shadow: 0 0 4px rgba(5, 150, 105, 0.2);
+}
+
+.product-card-golden .text-red-600 {
+  color: #dc2626 !important;
+  text-shadow: 0 0 4px rgba(220, 38, 38, 0.2);
+}
+
+.product-card-golden .text-yellow-600 {
+  color: #ca8a04 !important;
+  text-shadow: 0 0 4px rgba(202, 138, 4, 0.2);
+}
+
+/* Product card price styling in dark mode */
+.dark .product-card-golden .text-green-600 {
+  color: #10b981 !important;
+  text-shadow: 0 0 4px rgba(16, 185, 129, 0.3);
+}
+
+.dark .product-card-golden .text-red-600 {
+  color: #ef4444 !important;
+  text-shadow: 0 0 4px rgba(239, 68, 68, 0.3);
+}
+
+.dark .product-card-golden .text-yellow-600 {
+  color: #ffd700 !important;
+  text-shadow: 0 0 4px rgba(255, 215, 0, 0.3);
+}
+
+/* Mobile optimizations for product cards */
+@media (max-width: 640px) {
+  .dark .product-card-golden {
+    min-width: 120px;
+    max-width: 140px;
+    min-height: 90px;
+  }
+
+  .dark .product-card-golden .font-medium {
+    font-size: 11px;
+  }
+
+  .dark .product-card-golden .text-xs {
+    font-size: 10px;
+  }
+}
+
+/* Tablet optimizations for product cards */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .dark .product-card-golden {
+    min-width: 130px;
+    max-width: 150px;
+    min-height: 95px;
+  }
+}
+
+/* ✅ FIXED: Home page animations - moved from styled-jsx to prevent hydration mismatch */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gradient {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.6s ease-out;
+  will-change: opacity;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+  will-change: opacity, transform;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient 3s ease infinite;
+  will-change: background-position;
+}
+
+/* Shimmer animation for skeletons */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Pulse glow animation */
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px 10px rgba(245, 158, 11, 0);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Scale animation */
+@keyframes scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out forwards;
+}
+
+/* Slide animations */
+@keyframes slide-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-down {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out forwards;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out forwards;
+}
+
+/* Bounce animation for notifications */
+@keyframes bounce-in {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+/* Success checkmark animation */
+@keyframes draw-check {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-draw-check {
+  animation: draw-check 0.5s ease-out forwards;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+/* Improved focus styles for accessibility */
+.focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-amber-500;
+}
+
+/* Gradient text utility */
+.text-gradient-gold {
+  @apply bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 bg-clip-text text-transparent;
+}
+
+/* Glass effect utility */
+.glass {
+  @apply border border-white/20 bg-white/80 backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-900/80;
+}
+
+/* Card glow on hover */
+.card-glow:hover {
+  box-shadow: 0 0 40px -10px rgba(245, 158, 11, 0.3);
+}
+
+.dark .card-glow:hover {
+  box-shadow: 0 0 40px -10px rgba(245, 158, 11, 0.4);
+}
+
+/* Improved scrollbar styling */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Better tap highlight on mobile */
+@media (max-width: 768px) {
+  * {
+    -webkit-tap-highlight-color: rgba(245, 158, 11, 0.1);
+  }
+}

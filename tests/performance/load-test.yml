@@ -1,0 +1,109 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    - duration: 120
+      arrivalRate: 10
+      name: 'Warm up'
+    - duration: 300
+      arrivalRate: 50
+      name: 'Ramp up load'
+    - duration: 600
+      arrivalRate: 100
+      name: 'Sustained load'
+    - duration: 300
+      arrivalRate: 200
+      name: 'Peak load'
+    - duration: 120
+      arrivalRate: 0
+      name: 'Ramp down'
+  defaults:
+    headers:
+      Content-Type: 'application/json'
+  plugins:
+    metrics-by-endpoint:
+      useOnlyRequestNames: true
+
+scenarios:
+  - name: 'Authentication Flow'
+    weight: 30
+    flow:
+      - post:
+          url: '/api/auth/signin'
+          json:
+            email: 'test@example.com'
+            password: 'password123'
+          capture:
+            - json: '$.token'
+              as: 'authToken'
+      - get:
+          url: '/api/dashboard'
+          headers:
+            Authorization: 'Bearer {{ authToken }}'
+
+  - name: 'Trading Operations'
+    weight: 40
+    flow:
+      - post:
+          url: '/api/auth/signin'
+          json:
+            email: 'trader@example.com'
+            password: 'password123'
+          capture:
+            - json: '$.token'
+              as: 'authToken'
+      - get:
+          url: '/api/trades'
+          headers:
+            Authorization: 'Bearer {{ authToken }}'
+      - post:
+          url: '/api/trade'
+          headers:
+            Authorization: 'Bearer {{ authToken }}'
+          json:
+            productId: 'gold-coin'
+            side: 'BUY'
+            quantity: 0.1
+            price: 1000000
+
+  - name: 'Price Updates'
+    weight: 20
+    flow:
+      - get:
+          url: '/api/price'
+      - get:
+          url: '/api/price?product=gold-coin'
+
+  - name: 'Health Checks'
+    weight: 10
+    flow:
+      - get:
+          url: '/api/health'
+      - get:
+          url: '/api/ping'
+
+# Custom metrics
+metrics:
+  - name: 'response_time_p95'
+    type: 'histogram'
+    unit: 'ms'
+    threshold: 500
+
+  - name: 'error_rate'
+    type: 'rate'
+    unit: '%'
+    threshold: 5
+
+  - name: 'throughput'
+    type: 'counter'
+    unit: 'requests/sec'
+
+# Assertions
+assert:
+  - expression: 'response_time_p95 < 500'
+    name: '95th percentile response time should be under 500ms'
+
+  - expression: 'error_rate < 5'
+    name: 'Error rate should be under 5%'
+
+  - expression: 'throughput > 50'
+    name: 'Throughput should be over 50 requests/sec'

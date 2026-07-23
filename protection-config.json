@@ -1,0 +1,27 @@
+﻿{
+  "timestamp": "2025-10-25T10:34:17.203Z",
+  "protection": {
+    "enabled": true,
+    "rules": {
+      "minAmount": 1000,
+      "maxAmount": 100000000,
+      "minQuantity": 0.001,
+      "maxQuantity": 10000,
+      "minPrice": 1000,
+      "maxPrice": 100000000
+    },
+    "blockedUsers": ["admin", "Admin", "PHONE_PLACEHOLDER"],
+    "suspiciousPatterns": [
+      "negative_amounts",
+      "zero_amounts",
+      "round_large_numbers",
+      "admin_user_transactions"
+    ]
+  },
+  "cleanup": {
+    "lastRun": "2025-10-25T10:34:17.204Z",
+    "fakeTransactionsRemoved": true,
+    "suspiciousDataCleaned": true
+  }
+}
+
